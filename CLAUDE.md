@@ -13,7 +13,7 @@ On Forever, a direct multi-hop flight can cost far more than flying to a stop an
 - **RestedXP marks its `.fly` step done as soon as you take off**, so it won't take the second leg. That's why the addon remembers a `pending` destination and takes the onward flight itself on the next `TAXIMAP_OPENED`.
 - **Replace `TakeTaxiNode` at `PLAYER_LOGIN`, after the other addons' `hooksecurefunc`s.** That way their flight timers (RestedXP Timers, OneForAll Flights, Zygor LibTaxi) see the stop you actually fly to. Neither guide caches `TakeTaxiNode` in a local, so replacing the global works.
 - Guide calls are detected with `debugstack(2)` containing `RXPGuides` or `ZygorGuides`.
-- Prices are keyed by `TaxiNodeName` (English client) and saved account-wide. They can differ slightly between characters because of reputation discounts.
+- Prices are keyed by `TaxiNodeName` (English client) and saved **per character** (`CheapFlightsCharDB`). Reputation discounts make them differ between characters: 1.0.x kept one account-wide list, which mixed characters' prices. 1.1.0 drops that list on load. Settings stay account-wide in `CheapFlightsDB`.
 
 ## Checking
 

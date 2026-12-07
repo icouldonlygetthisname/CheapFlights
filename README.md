@@ -4,7 +4,7 @@ For **WoW Forever** (Interface 16001). On Forever a long flight that passes thro
 
 ## How it works
 
-- **It learns prices.** Each time you open a flight master's map, the addon saves the price to every destination from that flight point (in `CheapFlightsDB`, account-wide). It can only suggest a stop whose price list it has already seen, so it gets more useful as you play.
+- **It learns prices.** Each time you open a flight master's map, the addon saves the price to every destination from that flight point (in `CheapFlightsCharDB`, per character, because reputation discounts make prices differ between characters). It can only suggest a stop whose price list it has already seen, so it gets more useful as you play.
 - **It splits guide flights.** When Zygor or RestedXP auto-takes a flight, the addon checks every flight point you can reach from here as a possible stop. If flying to the stop and then on to the destination is cheaper by at least 20% and 50c, it flies to the stop instead and says so in chat.
 - **It continues at the stop.** When you open the flight master at the stop, it takes the onward flight to the guide's destination for you. RestedXP marks its fly step done on take-off, so the guide won't do it. A continuation expires after 30 minutes.
 - **It lists cheaper routes in chat.** Opening a flight map prints one line with every cheaper split it knows from there.
@@ -28,7 +28,7 @@ Hold **Shift** while the guide flies, or while opening the flight master, to ski
 ## Notes
 
 - It replaces the global `TakeTaxiNode` at `PLAYER_LOGIN`, after every addon has loaded. Other addons' flight timers (RestedXP, OneForAll, Zygor's LibTaxi) therefore see the stop you actually fly to.
-- Reputation discounts change prices a little. The saved prices come from whichever character last opened that flight master.
+- Each character learns its own prices, so a new character starts with none, even where another character has already flown.
 
 ## Deploy
 
