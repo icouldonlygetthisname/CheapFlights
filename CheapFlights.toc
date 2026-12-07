@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: CheapFlights
+## Notes: Stops guide auto-flights halfway when two shorter flights cost less than the direct one.
+## Author: icouldonlygetthisname
+## Version: 1.0.0
+## SavedVariables: CheapFlightsDB
+
+CheapFlights.lua
