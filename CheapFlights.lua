@@ -12,7 +12,7 @@ local ADDON = ...
 
 local DEFAULTS = {
   enabled = true,
-  mode = "guides",   -- "guides": only redirect flights a guide addon takes; "all": manual clicks too
+  mode = "all",      -- "all": guide flights and your own clicks; "guides": only flights a guide addon takes
   minPct = 20,       -- redirect only when it saves at least this many percent...
   minCopper = 50,    -- ...and at least this much copper
   announce = true,   -- list the cheaper split routes in chat when a flight map opens
