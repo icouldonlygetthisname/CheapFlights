@@ -1,7 +1,8 @@
 -- CheapFlights: on WoW Forever a direct multi-hop flight can cost far more than flying to a stop on the way and
 -- taking a second flight from there (Redridge -> Menethil ~15s, via Ironforge about half). Zygor and RestedXP always
 -- take the direct flight. This addon:
---   1. records the price list of every flight master you open (CheapFlightsDB.costs[from][to], copper);
+--   1. records the price list of every flight master you open, per character because reputation discounts change
+--      prices (CheapFlightsCharDB.costs[from][to], copper);
 --   2. wraps TakeTaxiNode: when a guide picks a destination and a known stop makes it cheaper, it flies to the stop;
 --   3. at the stop, opening the flight master continues to the original destination (the guide's fly step is
 --      already marked done by then, so the guide won't do it).
@@ -17,7 +18,8 @@ local DEFAULTS = {
   announce = true,   -- list the cheaper split routes in chat when a flight map opens
 }
 
-local DB
+local DB             -- CheapFlightsDB: settings, account-wide
+local COSTS          -- CheapFlightsCharDB.costs: this character's prices
 local pending        -- { dest = name, from = name, expires = time() } : the flight to continue at the stop
 local origTake       -- TakeTaxiNode as it was at PLAYER_LOGIN (with other addons' hooks on it)
 local continuing     -- true while we take the onward flight ourselves
@@ -54,7 +56,7 @@ local function record()
       if type(cost) == "number" then list[TaxiNodeName(i)] = cost end
     end
   end
-  DB.costs[TaxiNodeName(cur)] = list
+  COSTS[TaxiNodeName(cur)] = list
 end
 
 -- the cheapest known stop for flying to slot dest: stopSlot, total, direct (nil if nothing beats direct enough)
@@ -67,7 +69,7 @@ local function bestStop(dest)
   local best, bestTotal
   for i = 1, NumTaxiNodes() do
     if i ~= dest and i ~= cur and TaxiNodeGetType(i) == "REACHABLE" then
-      local from = DB.costs[TaxiNodeName(i)]
+      local from = COSTS[TaxiNodeName(i)]
       local leg2 = from and from[destName]
       local leg1 = TaxiNodeCost(i)
       if leg2 and type(leg1) == "number" then
@@ -184,8 +186,13 @@ f:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
     CheapFlightsDB = CheapFlightsDB or {}
     DB = CheapFlightsDB
-    DB.costs = DB.costs or {}
     for k, v in pairs(DEFAULTS) do if DB[k] == nil then DB[k] = v end end
+    -- prices are per character: reputation discounts make them differ between characters. The account-wide
+    -- list of 1.0.x mixed characters' prices, so it is dropped rather than copied.
+    DB.costs = nil
+    CheapFlightsCharDB = CheapFlightsCharDB or {}
+    CheapFlightsCharDB.costs = CheapFlightsCharDB.costs or {}
+    COSTS = CheapFlightsCharDB.costs
   elseif event == "PLAYER_LOGIN" then
     -- wrap last, so the other addons' TakeTaxiNode hooks (flight timers) see the stop we really fly to
     origTake = TakeTaxiNode
@@ -225,7 +232,7 @@ SlashCmdList.CHEAPFLIGHTS = function(input)
     for i = 1, NumTaxiNodes() do
       if TaxiNodeGetType(i) == "REACHABLE" then
         local name, direct = TaxiNodeName(i), TaxiNodeCost(i)
-        local known = DB.costs[name] and "prices known" or "no prices from there yet"
+        local known = COSTS[name] and "prices known" or "no prices from there yet"
         local ok, stop, total = pcall(bestStop, i)
         print(string.format("  %s: %s, %s%s", name, money(direct), known,
           ok and stop and (" -> via " .. TaxiNodeName(stop) .. " " .. money(total)) or (ok and "" or (" ERROR " .. tostring(stop)))))
@@ -237,7 +244,7 @@ SlashCmdList.CHEAPFLIGHTS = function(input)
     return
   end
   local known = 0
-  for _ in pairs(DB.costs) do known = known + 1 end
+  for _ in pairs(COSTS) do known = known + 1 end
   msg(string.format("%s, redirecting %s flights when they save %d%%+. Price lists known for %d flight masters.%s",
     DB.enabled and "on" or "off", DB.mode == "all" and "all" or "guide", DB.minPct, known,
     pending and (" Pending: continue to " .. pending.dest .. ".") or ""))
