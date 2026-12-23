@@ -2,7 +2,7 @@
 ## Title: CheapFlights
 ## Notes: Stops guide auto-flights halfway when two shorter flights cost less than the direct one.
 ## Author: icouldonlygetthisname
-## Version: 1.1.0
+## Version: 1.2.0
 ## SavedVariables: CheapFlightsDB
 ## SavedVariablesPerCharacter: CheapFlightsCharDB
 
